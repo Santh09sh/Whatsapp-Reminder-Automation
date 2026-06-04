@@ -1,7 +1,6 @@
 📱 WhatsApp Appointment Reminder System
 A full-stack, automated appointment booking and reminder system built for scale and reliability.
 
-🎥 Watch the 2-Minute End-to-End Demo Here
 
 🏗️ Architecture
 [HTML/JS Frontend] → POST /appointments → [FastAPI Backend]
