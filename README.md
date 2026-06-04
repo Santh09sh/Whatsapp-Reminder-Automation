@@ -38,4 +38,4 @@ Run the server: uvicorn main:app --reload
 
 Open frontend/index.html in your browser.
 
-Time spent: Approximately 10 hours (including architecture planning, UI/UX enhancements, and documentation).
+Time spent: Approximately 2 hours (including architecture planning, UI/UX enhancements, and documentation).
