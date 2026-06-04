@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+supabase
+twilio
+apscheduler
+python-dotenv
+pydantic

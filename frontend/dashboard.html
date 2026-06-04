@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments Dashboard</title>
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Live Appointments</h2>
+            <a href="index.html" class="btn btn-outline-secondary">Back to Booking</a>
+        </div>
+        
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            <tr><td colspan="4" class="text-center text-muted">Loading appointments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchAppointments() {
+            try {
+                const response = await fetch('/appointments');
+                if (!response.ok) {
+                    throw new Error('Failed to fetch data');
+                }
+                const result = await response.json();
+                const appointments = result.data || [];
+                
+                const tbody = document.getElementById('appointmentsTableBody');
+                tbody.innerHTML = '';
+                
+                if (appointments.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No appointments found.</td></tr>';
+                    return;
+                }
+
+                appointments.forEach(appt => {
+                    const row = document.createElement('tr');
+                    
+                    const tdName = document.createElement('td');
+                    tdName.textContent = appt.name;
+                    
+                    const tdPhone = document.createElement('td');
+                    tdPhone.textContent = appt.phone;
+                    
+                    const tdTime = document.createElement('td');
+                    // Convert UTC back to readable local string
+                    // Add 'Z' to ensure JS parses it as UTC if it's not present, 
+                    // though ISO from Python usually includes +00:00 or Z.
+                    const localDate = new Date(appt.time_utc);
+                    tdTime.textContent = localDate.toLocaleString();
+                    
+                    const tdStatus = document.createElement('td');
+                    const statusText = appt.status;
+                    let statusClass = 'text-muted'; 
+                    if (statusText === 'pending') statusClass = 'text-warning fw-bold';
+                    if (statusText === 'confirmed') statusClass = 'text-success fw-bold';
+                    
+                    tdStatus.innerHTML = `<span class="${statusClass}">${statusText.charAt(0).toUpperCase() + statusText.slice(1)}</span>`;
+                    
+                    row.appendChild(tdName);
+                    row.appendChild(tdPhone);
+                    row.appendChild(tdTime);
+                    row.appendChild(tdStatus);
+                    
+                    tbody.appendChild(row);
+                });
+            } catch (err) {
+                console.error("Error fetching appointments:", err);
+            }
+        }
+
+        // Fetch immediately on load
+        fetchAppointments();
+        
+        // Refresh every 30 seconds
+        setInterval(fetchAppointments, 30000);
+    </script>
+</body>
+</html>
